@@ -1,7 +1,17 @@
 "use client";
 
 import { FormEvent, useMemo, useRef, useState } from "react";
-import { COURTS, DAYS, STORAGE_BUCKET, TIME_SLOTS, type CourtNumber, type DayName, type TimeSlot } from "@/lib/constants";
+import {
+  COURTS,
+  DAYS,
+  SPORTS,
+  STORAGE_BUCKET,
+  TIME_SLOTS,
+  type CourtNumber,
+  type DayName,
+  type Sport,
+  type TimeSlot
+} from "@/lib/constants";
 import { getDateForDay } from "@/lib/dates";
 import { supabase } from "@/lib/supabase";
 
@@ -19,6 +29,7 @@ export function EditBookingForm({ weekStartDate, onSubmitted }: EditBookingFormP
   const formRef = useRef<HTMLFormElement>(null);
   const [dayName, setDayName] = useState<DayName>("Monday");
   const [timeSlot, setTimeSlot] = useState<TimeSlot>("6-7");
+  const [sport, setSport] = useState<Sport>("Badminton");
   const [courtNumber, setCourtNumber] = useState<CourtNumber>(1);
   const [userName, setUserName] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -67,6 +78,7 @@ export function EditBookingForm({ weekStartDate, onSubmitted }: EditBookingFormP
         booking_date: bookingDate,
         day_name: dayName,
         time_slot: timeSlot,
+        sport,
         court_number: courtNumber,
         user_name: userName.trim() || null,
         image_url: publicUrl
@@ -81,6 +93,7 @@ export function EditBookingForm({ weekStartDate, onSubmitted }: EditBookingFormP
       formRef.current?.reset();
       setDayName("Monday");
       setTimeSlot("6-7");
+      setSport("Badminton");
       setCourtNumber(1);
       setStatus({ type: "success", message: "Booking saved. The table will update live." });
       await onSubmitted();
@@ -131,15 +144,33 @@ export function EditBookingForm({ weekStartDate, onSubmitted }: EditBookingFormP
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
-          Court number
+          Sport
+          <select
+            value={sport}
+            onChange={(event) => {
+              setSport(event.target.value as Sport);
+              setCourtNumber(1);
+            }}
+            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          >
+            {SPORTS.map((sportOption) => (
+              <option key={sportOption} value={sportOption}>
+                {sportOption}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+          {sport === "Table Tennis" ? "Table number" : "Court number"}
           <select
             value={courtNumber}
             onChange={(event) => setCourtNumber(Number(event.target.value) as CourtNumber)}
             className="rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           >
-            {COURTS.map((court) => (
-              <option key={court} value={court}>
-                Court {court}
+            {COURTS.map((number) => (
+              <option key={number} value={number}>
+                {sport === "Table Tennis" ? "Table" : "Court"} {number}
               </option>
             ))}
           </select>

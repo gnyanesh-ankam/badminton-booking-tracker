@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { STORAGE_BUCKET } from "@/lib/constants";
+import { getBookingSport, getResourceLabel, getResourceName } from "@/lib/bookings";
 import { supabase } from "@/lib/supabase";
 import type { BookingGroup } from "@/lib/types";
 
@@ -92,7 +93,9 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
                 Duplicate
               </p>
             ) : null}
-            <h3 className="text-lg font-semibold text-ink">Court {group.courtNumber} confirmation</h3>
+            <h3 className="text-lg font-semibold text-ink">
+              {getResourceLabel(group.sport, group.courtNumber)} confirmation
+            </h3>
             <p className="mt-1 text-sm text-slate-600">
               {group.dayName}, {group.bookingDate} - {group.timeSlot}
             </p>
@@ -113,6 +116,7 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
 
           {group.bookings.map((booking, index) => {
             const createdAt = formatCreatedAt(booking.created_at);
+            const sport = getBookingSport(booking);
 
             return (
               <div key={booking.id} className="rounded-lg border border-slate-200 p-3">
@@ -121,8 +125,9 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
                     <p className="font-medium text-slate-800">
                       {booking.day_name}, {booking.booking_date}
                     </p>
+                    <p>{sport}</p>
                     <p>
-                      {booking.time_slot} - Court {booking.court_number}
+                      {booking.time_slot} - {getResourceName(sport)} {booking.court_number}
                     </p>
                     {booking.user_name ? <p>{booking.user_name}</p> : null}
                     {createdAt ? <p>Created {createdAt}</p> : null}
@@ -132,7 +137,7 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={booking.image_url}
-                  alt={`Confirmation for Court ${booking.court_number}`}
+                  alt={`Confirmation for ${getResourceLabel(sport, booking.court_number)}`}
                   className="max-h-[70vh] w-full rounded-md border border-slate-200 object-contain"
                 />
                 <button

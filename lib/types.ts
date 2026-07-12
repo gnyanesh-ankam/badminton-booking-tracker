@@ -4,6 +4,7 @@ export type Booking = {
   booking_date: string;
   day_name: string;
   time_slot: string;
+  sport?: string | null;
   court_number: number;
   user_name: string | null;
   image_url: string;
@@ -15,6 +16,7 @@ export type BookingGroup = {
   bookingDate: string;
   dayName: string;
   timeSlot: string;
+  sport: string;
   courtNumber: number;
   bookings: Booking[];
   isDuplicate: boolean;

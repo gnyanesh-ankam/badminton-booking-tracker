@@ -1,15 +1,15 @@
-# Badminton Court Booking Tracker
+# Badminton and Table Tennis Booking Tracker
 
-A free, simple Next.js + TypeScript app for tracking a college friends group's Saturday badminton court bookings.
+A free, simple Next.js + TypeScript app for tracking a college friends group's Saturday court and table bookings.
 
 ## Features
 
 - Active Monday-Saturday week view.
 - Week automatically moves to the upcoming Monday-Saturday after Saturday 9 PM IST.
 - Fixed time slots: `6-7`, `7-8`, `8-9`, `9-10`, `18-19`, `19-20`, `20-21`.
-- Courts 1 to 4.
+- Badminton courts 1 to 4 and table tennis tables 1 to 4.
 - Confirmation image upload to Supabase Storage.
-- Duplicate detection for the same date, time slot, and court number.
+- Duplicate detection for the same date, time slot, sport, and court/table number.
 - Realtime table updates when anyone adds a booking.
 - Mobile-friendly table with horizontal scroll.
 
@@ -49,6 +49,7 @@ create table public.bookings (
   booking_date date not null,
   day_name text not null,
   time_slot text not null,
+  sport text not null default 'Badminton',
   court_number integer not null,
   user_name text,
   image_url text not null,

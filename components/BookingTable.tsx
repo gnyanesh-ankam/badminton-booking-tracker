@@ -1,7 +1,7 @@
 "use client";
 
 import { TIME_SLOTS } from "@/lib/constants";
-import { getBookingKey, groupBookings } from "@/lib/bookings";
+import { getResourceLabel, groupBookings } from "@/lib/bookings";
 import type { Booking, BookingGroup } from "@/lib/types";
 
 type WeekDay = {
@@ -54,10 +54,10 @@ export function BookingTable({ bookings, weekDays, isLoading, onSelectGroup }: B
                 {TIME_SLOTS.map((slot) => {
                   const cellGroups = Array.from(groups.values())
                     .filter((group) => group.bookingDate === day.date && group.timeSlot === slot)
-                    .sort((a, b) => a.courtNumber - b.courtNumber);
+                    .sort((a, b) => a.sport.localeCompare(b.sport) || a.courtNumber - b.courtNumber);
 
                   return (
-                    <td key={getBookingKey(day.date, slot, 0)} className="h-20 border border-slate-200 px-3 py-2 align-top">
+                    <td key={`${day.date}-${slot}`} className="h-20 border border-slate-200 px-3 py-2 align-top">
                       {cellGroups.length === 0 ? (
                         <span className="text-slate-300">-</span>
                       ) : (
@@ -71,7 +71,7 @@ export function BookingTable({ bookings, weekDays, isLoading, onSelectGroup }: B
                                 group.isDuplicate ? "text-red-600" : "text-blue-600"
                               }`}
                             >
-                              Court {group.courtNumber}
+                              {getResourceLabel(group.sport, group.courtNumber)}
                             </button>
                           ))}
                         </div>
