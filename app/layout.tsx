@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Badminton Court Booking Tracker",
-  description: "Shared Saturday badminton court booking tracker"
+  title: "Campus Sports Booking Tracker",
+  description: "Manage weekly campus sports facility bookings in one shared place."
 };
 
 export default function RootLayout({

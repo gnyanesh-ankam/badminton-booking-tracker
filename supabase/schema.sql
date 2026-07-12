@@ -43,26 +43,46 @@ drop policy if exists "Allow public read bookings" on public.bookings;
 create policy "Allow public read bookings"
   on public.bookings
   for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Allow public insert bookings" on public.bookings;
-create policy "Allow public insert bookings"
+drop policy if exists "Allow authenticated insert bookings" on public.bookings;
+create policy "Allow authenticated insert bookings"
   on public.bookings
   for insert
+  to authenticated
   with check (true);
 
 drop policy if exists "Allow public delete bookings" on public.bookings;
-create policy "Allow public delete bookings"
+drop policy if exists "Allow authenticated delete bookings" on public.bookings;
+create policy "Allow authenticated delete bookings"
   on public.bookings
   for delete
-  to anon
+  to authenticated
   using (true);
 
+drop policy if exists "Allow public confirmation reads" on storage.objects;
+create policy "Allow public confirmation reads"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'booking-confirmations');
+
+drop policy if exists "Allow public confirmation uploads" on storage.objects;
+drop policy if exists "Allow authenticated confirmation uploads" on storage.objects;
+create policy "Allow authenticated confirmation uploads"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (bucket_id = 'booking-confirmations');
+
 drop policy if exists "Allow public delete booking confirmations" on storage.objects;
-create policy "Allow public delete booking confirmations"
+drop policy if exists "Allow authenticated delete booking confirmations" on storage.objects;
+create policy "Allow authenticated delete booking confirmations"
   on storage.objects
   for delete
-  to anon
+  to authenticated
   using (bucket_id = 'booking-confirmations');
 
 do $$

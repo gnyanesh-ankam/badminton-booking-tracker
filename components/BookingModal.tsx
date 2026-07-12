@@ -8,6 +8,7 @@ import type { BookingGroup } from "@/lib/types";
 
 type BookingModalProps = {
   group: BookingGroup | null;
+  isAuthenticated: boolean;
   onClose: () => void;
   onDeleted: () => Promise<void>;
 };
@@ -37,7 +38,7 @@ function formatCreatedAt(createdAt: string | null | undefined) {
   }).format(new Date(createdAt));
 }
 
-export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
+export function BookingModal({ group, isAuthenticated, onClose, onDeleted }: BookingModalProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -48,6 +49,15 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
   async function handleDelete(bookingId: string, imageUrl: string) {
     if (!supabase) {
       setErrorMessage("Supabase environment variables are not configured.");
+      return;
+    }
+
+    const {
+      data: { session }
+    } = await supabase.auth.getSession();
+
+    if (!session) {
+      setErrorMessage("Please log in as a member before deleting a booking.");
       return;
     }
 
@@ -140,14 +150,16 @@ export function BookingModal({ group, onClose, onDeleted }: BookingModalProps) {
                   alt={`Confirmation for ${getResourceLabel(sport, booking.court_number)}`}
                   className="max-h-[70vh] w-full rounded-md border border-slate-200 object-contain"
                 />
-                <button
-                  type="button"
-                  onClick={() => handleDelete(booking.id, booking.image_url)}
-                  disabled={deletingId === booking.id}
-                  className="mt-3 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {deletingId === booking.id ? "Deleting..." : "Delete this booking"}
-                </button>
+                {isAuthenticated ? (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(booking.id, booking.image_url)}
+                    disabled={deletingId === booking.id}
+                    className="mt-3 rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {deletingId === booking.id ? "Deleting..." : "Delete this booking"}
+                  </button>
+                ) : null}
               </div>
             );
           })}

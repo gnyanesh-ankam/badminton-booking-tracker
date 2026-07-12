@@ -55,6 +55,15 @@ export function EditBookingForm({ weekStartDate, onSubmitted }: EditBookingFormP
     setStatus({ type: "idle", message: "" });
 
     try {
+      const {
+        data: { session }
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        setStatus({ type: "error", message: "Please log in as a member before adding a booking." });
+        return;
+      }
+
       const extension = imageFile.name.split(".").pop() || "jpg";
       const filePath = `${weekStartDate}/${bookingDate}-${timeSlot}-court-${courtNumber}-${crypto.randomUUID()}.${extension}`;
 

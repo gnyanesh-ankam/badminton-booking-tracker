@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookingModal } from "@/components/BookingModal";
 import { BookingTable } from "@/components/BookingTable";
 import { EditBookingForm } from "@/components/EditBookingForm";
+import { MemberLogin } from "@/components/MemberLogin";
+import { useMemberAuth } from "@/hooks/useMemberAuth";
 import { getActiveWeekStart, getWeekDays } from "@/lib/dates";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Booking, BookingGroup } from "@/lib/types";
@@ -14,6 +16,7 @@ export default function Home() {
   const [selectedGroup, setSelectedGroup] = useState<BookingGroup | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const { isAuthenticated, isAuthLoading } = useMemberAuth();
 
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
   const weekEndLabel = weekDays[weekDays.length - 1]?.label;
@@ -92,9 +95,9 @@ export default function Home() {
         <header className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-ink sm:text-3xl">Badminton Court Booking Tracker</h1>
+              <h1 className="text-2xl font-bold text-ink sm:text-3xl">Campus Sports Booking Tracker</h1>
               <p className="mt-2 text-sm text-slate-600">
-                Active week refreshes every Saturday at 9 PM IST.
+                Manage weekly campus sports facility bookings in one shared place.
               </p>
             </div>
             <div className="rounded-md bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700">
@@ -115,10 +118,16 @@ export default function Home() {
         ) : null}
 
         <BookingTable bookings={bookings} weekDays={weekDays} isLoading={isLoading} onSelectGroup={setSelectedGroup} />
-        <EditBookingForm weekStartDate={weekStartDate} onSubmitted={loadBookings} />
+        <MemberLogin isAuthenticated={isAuthenticated} isAuthLoading={isAuthLoading} />
+        {isAuthenticated ? <EditBookingForm weekStartDate={weekStartDate} onSubmitted={loadBookings} /> : null}
       </div>
 
-      <BookingModal group={selectedGroup} onClose={() => setSelectedGroup(null)} onDeleted={loadBookings} />
+      <BookingModal
+        group={selectedGroup}
+        isAuthenticated={isAuthenticated}
+        onClose={() => setSelectedGroup(null)}
+        onDeleted={loadBookings}
+      />
     </main>
   );
 }
